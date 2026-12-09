@@ -93,7 +93,7 @@ class FactoryMakeCommand extends GeneratorCommand {
      * @param {*} $name
      * @returns {any}
      */
-    public async getPath($name: string) {
+    public getPath($name: string) {
         $name = finish($name, 'Factory');
         let ext = this.isTypeScript() ? '.ts' : '.js';
         return this.$app.databasePath('factories/' + camelCase(this.getFileName($name)) + ext);

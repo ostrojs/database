@@ -61,14 +61,16 @@ class MakeSeederCommand extends GeneratorCommand {
      * @param {*} $name
      * @returns {any}
      */
-    public async getPath($name: string) {
-        let ext = this.isTypeScript() ? '.ts' : '.js';
-        let fileName = camelCase(this.getFileName($name));
-        if (await isDirectory(this.$app.databasePath('/seeds'))) {
-            return this.$app.databasePath('seeds/' + fileName + ext);
-        } else {
-            return this.$app.databasePath('seeders/' + fileName + ext);
-        }
+    public getPath($name: string): any {
+        return (async () => {
+            let ext = this.isTypeScript() ? '.ts' : '.js';
+            let fileName = camelCase(this.getFileName($name));
+            if (await isDirectory(this.$app.databasePath('/seeds'))) {
+                return this.$app.databasePath('seeds/' + fileName + ext);
+            } else {
+                return this.$app.databasePath('seeders/' + fileName + ext);
+            }
+        })();
     }
 
     /**
