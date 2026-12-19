@@ -284,6 +284,46 @@ describe('Query Builder Comprehensive Unit Tests', () => {
             expect(simple.perPage()).toBe(2);
             expect(simple.currentPage()).toBe(1);
         });
+
+        test('paginate() serializes an empty result set as a single empty page', async () => {
+            const page = await conn.table('users').where('age', '>', 60).paginate(2);
+            const expected = {
+                data: [],
+                total: 0,
+                current_page: 1,
+                last_page: 1,
+                per_page: 2,
+                from: null,
+                to: null
+            };
+
+            expect(page.toJson()).toMatchObject(expected);
+            expect(JSON.parse(JSON.stringify(page))).toMatchObject(expected);
+            expect(page.hasMorePages()).toBe(false);
+        });
+
+        test('paginate() keeps the total and requested page beyond the last page', async () => {
+            const page = await conn.table('users').orderBy('age').paginate(2, 'page', 4);
+
+            expect(page.toJson()).toMatchObject({
+                data: [],
+                total: 5,
+                current_page: 4,
+                last_page: 3,
+                from: null,
+                to: null
+            });
+            expect(page.hasMorePages()).toBe(false);
+        });
+
+        test('paginate() starts on the first row for page zero with one row per page', async () => {
+            const page = await conn.table('users').orderBy('age').paginate(1, 'page', 0);
+
+            expect(page.currentPage()).toBe(1);
+            expect(page.lastPage()).toBe(5);
+            expect(page.items()).toMatchObject([{ name: 'User A' }]);
+            expect(page.hasMorePages()).toBe(true);
+        });
     });
 
     describe('Joins', () => {
