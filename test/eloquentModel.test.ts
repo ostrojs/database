@@ -1,3 +1,4 @@
+import Collection from '../src/eloquent/collection';
 import { describe, test, expect, beforeAll, beforeEach, afterAll } from "@jest/globals";
 const { createDatabaseManager } = require('./setup');
 const _Model = require('../src/eloquent/model');
@@ -156,11 +157,17 @@ describe('Eloquent Model Comprehensive Unit Tests', () => {
             expect(user.toJson().email).toBe('dave@example.com');
         });
 
+        test('an empty Eloquent collection serializes as an empty array', () => {
+            const users = new Collection([]);
+
+            expect(users.toArray()).toStrictEqual([]);
+            expect(users.serialize()).toStrictEqual([]);
+            expect(JSON.stringify(users)).toBe('[]');
+        });
+
         test('Eloquent Collection toArray(), toJson(), and serialize()', () => {
             const user1 = new User({ name: 'User 1', email: 'u1@test.com' });
             const user2 = new User({ name: 'User 2', email: 'u2@test.com' });
-            const _Collection = require('../src/eloquent/collection');
-            const Collection = _Collection.default || _Collection;
             const col = new Collection([user1, user2]);
 
             const arr = col.toArray();
