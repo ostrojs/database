@@ -26,7 +26,79 @@
   </h3>
 </div>
 
- 
+## Query Builder Examples
+
+The examples below use a connection resolved from the database manager (`db.connection()`), and the `users` and `orders` tables.
+
+### `where` and chained conditions
+
+```js
+const conn = db.connection();
+
+const adults = await conn.table('users')
+    .where('age', '>=', 18)
+    .where('active', true)
+    .orderBy('name')
+    .get();
+
+const staff = await conn.table('users')
+    .where('role', 'admin')
+    .orWhere('role', 'editor')
+    .get();
+```
+
+### `join` and `leftJoin`
+
+```js
+// Only users that have orders
+const buyers = await conn.table('users')
+    .join('orders', 'users.id', '=', 'orders.user_id')
+    .select('users.name', 'orders.amount', 'orders.status')
+    .get();
+
+// All users, with order data when it exists
+const everyone = await conn.table('users')
+    .leftJoin('orders', 'users.id', '=', 'orders.user_id')
+    .select('users.email', 'orders.amount')
+    .get();
+```
+
+### `paginate`
+
+```js
+// paginate(perPage, pageName, page)
+const page = await conn.table('users').orderBy('id').paginate(15, 'page', 1);
+
+page.items();       // rows on this page
+page.total();       // total number of rows
+page.perPage();     // 15
+page.currentPage(); // 1
+
+// simplePaginate(perPage, page) skips the total count
+const simple = await conn.table('users').orderBy('id').simplePaginate(15, 1);
+```
+
+### Transactions
+
+`transaction()` commits when the callback resolves and rolls back when it throws.
+
+```js
+// Commit
+await conn.transaction(async (trx) => {
+    await trx.table('users').insert({ name: 'Ada', email: 'ada@example.com' });
+});
+
+// Rollback: the insert is undone because the callback throws
+try {
+    await conn.transaction(async (trx) => {
+        await trx.table('users').insert({ name: 'Bob', email: 'bob@example.com' });
+        throw new Error('Something went wrong');
+    });
+} catch (error) {
+    // the row for Bob was not saved
+}
+```
+
 [javascript-image]: https://img.shields.io/badge/JS-javascript-green
 [javascript-url]:  "javascript"
 
