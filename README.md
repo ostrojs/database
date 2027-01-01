@@ -28,7 +28,7 @@
 
 ## Query Builder Examples
 
-The examples below use a connection resolved from the database manager (`db.connection()`), and the `users` and `orders` tables.
+The examples below assume `db` is the database manager (a `DatabaseManager` instance, for example the one the framework registers in the container) and that the `users` and `orders` tables exist. Each block starts by resolving the default connection, so it can be copied on its own.
 
 ### `where` and chained conditions
 
@@ -50,6 +50,8 @@ const staff = await conn.table('users')
 ### `join` and `leftJoin`
 
 ```js
+const conn = db.connection();
+
 // Only users that have orders
 const buyers = await conn.table('users')
     .join('orders', 'users.id', '=', 'orders.user_id')
@@ -66,6 +68,8 @@ const everyone = await conn.table('users')
 ### `paginate`
 
 ```js
+const conn = db.connection();
+
 // paginate(perPage, pageName, page)
 const page = await conn.table('users').orderBy('id').paginate(15, 'page', 1);
 
@@ -83,6 +87,8 @@ const simple = await conn.table('users').orderBy('id').simplePaginate(15, 1);
 `transaction()` commits when the callback resolves and rolls back when it throws.
 
 ```js
+const conn = db.connection();
+
 // Commit
 await conn.transaction(async (trx) => {
     await trx.table('users').insert({ name: 'Ada', email: 'ada@example.com' });
